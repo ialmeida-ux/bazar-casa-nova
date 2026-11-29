@@ -1,6 +1,6 @@
 {
   "titulo_bazar": "Bazar de Casa Nova",
-  "atualizado_em": "2026-11-28",
+  "atualizado_em": "2026-11-29",
   "itens": [
     {
       "id": "calça_1",
@@ -134,7 +134,7 @@
       "categoria": "Roupas",
       "tipo": "calça",
       "titulo": "Calça Pijama Oncinha com Punho Preto",
-      "tamanho": "A conferir",
+      "tamanho": "P/M",
       "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "venda",
@@ -207,7 +207,7 @@
       "categoria": "Roupas",
       "tipo": "kit_short",
       "titulo": "Kit 2 Shorts Fitness Empina Bumbum",
-      "tamanho": "A conferir (veste P/M)",
+      "tamanho": "P/M",
       "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "kit",
@@ -244,14 +244,14 @@
       "status": "Disponível",
       "descricao": "Suéter alongado em tricô canelado creme com gola alta, bem quentinho e estiloso.",
       "imagens": [
-        "sueter_1/sueter_1.1.JPEG",
-        "sueter_1/sueter_1.5.JPEG"
+        "sueter_1/sueter_1.5.JPEG",
+        "sueter_1/sueter_1.1.JPEG"
       ],
       "codigo_interno": "sueter_1",
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "sueter_1/sueter_1.1.JPEG"
+      "imagem_capa": "sueter_1/sueter_1.5.JPEG"
     },
     {
       "id": "blusa_7",
@@ -340,16 +340,16 @@
       "status": "Disponível",
       "descricao": "Vestido curto/midi bege estilo t-shirt dress com bolsinho frontal e pequenas fendas laterais na barra.",
       "imagens": [
+        "vestido_1/vestido_1.21.JPEG",
         "vestido_1/vestido_1.2.JPEG",
         "vestido_1/vestido_1.3.JPEG",
-        "vestido_1/vestido_1.21.JPEG",
         "vestido_1/vestido_1.24.JPEG"
       ],
       "codigo_interno": "vestido_1",
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "vestido_1/vestido_1.2.JPEG"
+      "imagem_capa": "vestido_1/vestido_1.21.JPEG"
     },
     {
       "id": "casaco_1",
@@ -409,13 +409,13 @@
       "categoria": "Roupas",
       "tipo": "calça",
       "titulo": "Calça Preta Cintura Alta",
-      "tamanho": "A conferir",
+      "tamanho": "46",
       "marca": "Blue Steel",
       "estado": "Necessita reparo",
       "modalidade": "venda",
       "preco": 20,
       "status": "Disponível",
-      "descricao": "Calça preta cintura alta. Possui descostura na costura interna da perna (mostrada na foto 5), simples de costurar.",
+      "descricao": "Calça preta cintura alta. Possui descostura no passante, facil de costurar",
       "imagens": [
         "calça_3/calça_3.1.JPEG",
         "calça_3/calça_3.5.JPEG",
@@ -433,7 +433,7 @@
       "categoria": "Roupas",
       "tipo": "blusa",
       "titulo": "Cropped Amarelo Mostarda com Botões e Laço",
-      "tamanho": "A conferir",
+      "tamanho": "M",
       "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "venda",
@@ -441,8 +441,8 @@
       "status": "Disponível",
       "descricao": "Blusa cropped amarela mostarda de alcinha regulável com botões frontais forrados e amarração em laço lateral.",
       "imagens": [
-        "blusa_9/blusa_9.2.JPEG",
         "blusa_9/blusa_9.6.JPEG",
+        "blusa_9/blusa_9.2.JPEG",
         "blusa_9/blusa_9.7.JPEG",
         "blusa_9/blusa_9.8.JPEG"
       ],
@@ -450,7 +450,7 @@
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "blusa_9/blusa_9.2.JPEG"
+      "imagem_capa": "blusa_9/blusa_9.6.JPEG"
     },
     {
       "id": "vestido_3",
@@ -458,7 +458,7 @@
       "categoria": "Roupas",
       "tipo": "vestido",
       "titulo": "Vestido Midi Canelado Rosé Manga Longa",
-      "tamanho": "A conferir (veste P/M)",
+      "tamanho": "Único (P/M/G)",
       "marca": "Genérico",
       "estado": "Necessita reparo",
       "modalidade": "venda",
@@ -466,16 +466,16 @@
       "status": "Disponível",
       "descricao": "Vestido curto em malha canelada rosé/nude de manga longa. Possui pequeno ponto aberto na costura do ombro (ver fotos 3 e 4).",
       "imagens": [
+        "vestido_3/vestido_3.16.JPEG",
         "vestido_3/vestido_3.3.JPEG",
         "vestido_3/vestido_3.4.JPEG",
-        "vestido_3/vestido_3.16.JPEG",
         "vestido_3/vestido_3.17.JPEG"
       ],
       "codigo_interno": "vestido_3",
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "vestido_3/vestido_3.3.JPEG"
+      "imagem_capa": "vestido_3/vestido_3.16.JPEG"
     },
     {
       "id": "blusa_10",
@@ -483,13 +483,13 @@
       "categoria": "Roupas",
       "tipo": "blusa",
       "titulo": "Blusa Manga Longa Gola Alta Preta",
-      "tamanho": "A conferir (veste P/M)",
-      "marca": "Genérico",
-      "estado": "Excelente",
+      "tamanho": "P",
+      "marca": "Sem marca",
+      "estado": "Novo (nunca usado)",
       "modalidade": "venda",
       "preco": 20,
-      "status": "Rascunho",
-      "descricao": "Blusa básica essencial preta em malha canelada de manga longa e gola alta.",
+      "status": "Disponível",
+      "descricao": "Blusa básica preta em malha canelada de manga longa e gola alta, Tecido com doque aveludado. Possui pequena descostura no pescoço",
       "imagens": [
         "blusa_10/blusa_10.3.JPEG",
         "blusa_10/blusa_10.9.JPEG",
@@ -507,7 +507,7 @@
       "categoria": "Roupas",
       "tipo": "calça",
       "titulo": "Calça Legging Vinho Cintura Alta",
-      "tamanho": "A conferir",
+      "tamanho": "P/<",
       "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "venda",
@@ -535,7 +535,7 @@
       "marca": "Ink",
       "estado": "Excelente",
       "modalidade": "venda",
-      "preco": 38,
+      "preco": 40,
       "status": "Disponível",
       "descricao": "Calça jeans azul em lavagem média clássica, cintura alta e ótimo estado de conservação.",
       "imagens": [
@@ -559,7 +559,7 @@
       "marca": "Austin",
       "estado": "Excelente",
       "modalidade": "venda",
-      "preco": 38,
+      "preco": 40,
       "status": "Disponível",
       "descricao": "Calça jeans azul-clara com lavagem estonada moderna.",
       "imagens": [
@@ -583,7 +583,7 @@
       "marca": "Ink",
       "estado": "Excelente",
       "modalidade": "venda",
-      "preco": 38,
+      "preco": 40,
       "status": "Disponível",
       "descricao": "Calça jeans skinny cinza-clara com detalhe de barra desfiada.",
       "imagens": [
@@ -605,7 +605,7 @@
       "tipo": "calça",
       "titulo": "Calça Pantalona Branca Texturizada",
       "tamanho": "G",
-      "marca": "Não tem",
+      "marca": "Genérico",
       "estado": "Seminovo, utilizado 1 vez",
       "modalidade": "venda",
       "preco": 45,
@@ -629,7 +629,7 @@
       "categoria": "Roupas",
       "tipo": "sueter",
       "titulo": "Suéter Tipo Tricô Cinza Mescla Trabalhado",
-      "tamanho": "A conferir (veste M/G)",
+      "tamanho": "Único (P/M/G)",
       "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "venda",
@@ -655,7 +655,7 @@
       "tipo": "vestido",
       "titulo": "Vestido de Festa Longo Laranja de Um Ombro Só",
       "tamanho": "M",
-      "marca": "Não tem",
+      "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "venda",
       "preco": 80,
@@ -682,13 +682,13 @@
       "categoria": "Roupas",
       "tipo": "pijama",
       "titulo": "Pijama Short Doll Lilás Florido",
-      "tamanho": "A conferir",
+      "tamanho": "P",
       "marca": "Genérico",
       "estado": "Necessita reparo",
       "modalidade": "doacao",
       "preco": 0,
       "status": "Disponível",
-      "descricao": "Conjunto de pijama curto lilás com estampa de florzinhas (blusa de alcinha + short). Possui leves marquinhas claras no short (ver fotos 3 e 4).",
+      "descricao": "Conjunto de pijama curto lilás com estampa de florzinhas (blusa de alcinha + short). Possui leves marquinhas claras de tinta no short (ver foto 3)",
       "imagens": [
         "pijama_1/pijama_1.1.JPEG",
         "pijama_1/pijama_1.3.JPEG",
@@ -730,7 +730,7 @@
       "categoria": "Roupas",
       "tipo": "vestido",
       "titulo": "Vestido Verde-Menta com Recortes e Camadas",
-      "tamanho": "A conferir (ajustável nas costas)",
+      "tamanho": "Único (P/M/G)",
       "marca": "Genérico",
       "estado": "Excelente",
       "modalidade": "venda",
@@ -738,24 +738,24 @@
       "status": "Disponível",
       "descricao": "Vestido verde-menta de alcinha com recortes laterais na cintura (cut-out), amarração nas costas e saia fluida em camadas. Com forro embaixo",
       "imagens": [
+        "vestido_6/vestido_6.5.jpeg",
         "vestido_6/vestido_6.1.JPEG",
         "vestido_6/vestido_6.2.JPEG",
-        "vestido_6/vestido_6.3.JPEG",
-        "vestido_6/vestido_6.5.jpeg"
+        "vestido_6/vestido_6.3.JPEG"
       ],
       "codigo_interno": "vestido_6",
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "vestido_6/vestido_6.1.JPEG"
+      "imagem_capa": "vestido_6/vestido_6.5.jpeg"
     },
     {
       "id": "vestido_7",
       "pasta_antiga": "31",
       "categoria": "Roupas",
       "tipo": "vestido",
-      "titulo": "Vestido Curto Bege/Amarelo Claro de Alcinha",
-      "tamanho": "A conferir",
+      "titulo": "Saída de Banho Curto Bege/Amarelo Claro de Alcinha",
+      "tamanho": "M",
       "marca": "Palak",
       "estado": "Novo com etiqueta",
       "modalidade": "venda",
@@ -779,7 +779,7 @@
       "categoria": "Roupas",
       "tipo": "blusa",
       "titulo": "Blusa Canelada Rosé Ombro Vazado",
-      "tamanho": "A conferir",
+      "tamanho": "M",
       "marca": "Genérico",
       "estado": "Bom (usado)",
       "modalidade": "venda",
@@ -804,7 +804,7 @@
       "categoria": "Roupas",
       "tipo": "blusa",
       "titulo": "Blusa Alongada Verde-Escura Manga Curta",
-      "tamanho": "A conferir",
+      "tamanho": "M",
       "marca": "Genérico",
       "estado": "Seminovo, utilizado 1 vez",
       "modalidade": "venda",
@@ -812,15 +812,15 @@
       "status": "Disponível",
       "descricao": "Blusa / camiseta alongada soltinha na cor verde-escura de manga curta.",
       "imagens": [
+        "blusa_12/blusa_12.4.JPEG",
         "blusa_12/blusa_12.2.JPEG",
-        "blusa_12/blusa_12.3.JPEG",
-        "blusa_12/blusa_12.4.JPEG"
+        "blusa_12/blusa_12.3.JPEG"
       ],
       "codigo_interno": "blusa_12",
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "blusa_12/blusa_12.2.JPEG"
+      "imagem_capa": "blusa_12/blusa_12.4.JPEG"
     },
     {
       "id": "blusa_13",
@@ -999,7 +999,7 @@
       "titulo": "Regata Cropped Preta Canelada Decote V",
       "tamanho": "Único (P/M/G)",
       "marca": "Genérico",
-      "estado": "Excelente",
+      "estado": "Bom (usado)",
       "modalidade": "venda",
       "preco": 12,
       "status": "Disponível",
@@ -1326,13 +1326,13 @@
       "categoria": "Acessórios e Calçados",
       "tipo": "bota",
       "titulo": "Bota de Couro Bege Cano Franzido Salto Fino",
-      "tamanho": "A conferir nº",
+      "tamanho": "36/37",
       "marca": "Luz da Lua",
-      "estado": "Excelente",
+      "estado": "Seminovo, utilizado 1 vez",
       "modalidade": "venda",
       "preco": 580,
-      "status": "Rascunho",
-      "descricao": "Bota original Luz da Lua em couro legítimo bege/off-white, cano curto/médio franzido (slouch), bico fino e salto fino. Acompanha caixa e saquinho originais da marca.",
+      "status": "Disponível",
+      "descricao": "Bota original Luz da Lua em couro legítimo bege/off-white, cano curto/médio franzido (slouch), bico fino e salto fino. Acompanha caixa e saquinho e nota da marca.",
       "imagens": [
         "bota_1/bota_1.1.JPEG",
         "bota_1/bota_1.6.JPEG",
@@ -1355,20 +1355,21 @@
       "tipo": "sapato",
       "titulo": "Tênis Casual Preto e Branco (Estilo Old Skool)",
       "rotulo_tamanho": "Calça",
-      "tamanho": "A conferir nº",
+      "tamanho": "42",
       "marca": "Genérico / Estilo Vans",
       "estado": "Necessita reparo",
-      "modalidade": "venda",
-      "preco": 15,
+      "modalidade": "doacao",
+      "preco": 0,
       "em_promocao": false,
       "preco_promocional": "",
-      "status": "Rascunho",
-      "descricao": "Tênis casual preto com listra branca e cadarço branco. Possui desgaste/abertura no solado (ver foto 2).",
+      "status": "Disponível",
+      "descricao": "Tênis casual preto com listra branca e cadarço branco. Possui desgaste/abertura no solado",
       "imagens": [
         "sapato_1/sapato_1.1.jpeg",
         "sapato_1/sapato_1.2.jpeg"
       ],
-      "imagem_capa": "sapato_1/sapato_1.1.jpeg"
+      "imagem_capa": "sapato_1/sapato_1.1.jpeg",
+      "_lastPreco": 15
     },
     {
       "id": "fixador_1",
@@ -1436,16 +1437,16 @@
       "em_promocao": false,
       "preco_promocional": "",
       "status": "Disponível",
-      "descricao": "Gabinete gamer com lateral em vidro, estado razoável de conservação. Acompanha ventoinhas (fans) de brinde!",
+      "descricao": "Gabinete gamer com lateral em vidro, estado razoável de conservação. Acompanha ventoinhas (fans) de brinde! (Obs: Apenas o gabinete e fans. Placa-mãe e cooler não inclusos)",
       "imagens": [
+        "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59 (3).jpeg",
         "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59 (1).jpeg",
         "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59 (2).jpeg",
-        "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59 (3).jpeg",
         "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59.jpeg",
         "gabinete_1/WhatsApp Image 2026-11-28 at 21.05.00.jpeg"
       ],
       "rotulo_tamanho": "Modelo",
-      "imagem_capa": "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59 (1).jpeg"
+      "imagem_capa": "gabinete_1/WhatsApp Image 2026-11-28 at 21.04.59 (3).jpeg"
     },
     {
       "id": "teclado_1",
@@ -1464,14 +1465,14 @@
       "status": "Disponível",
       "descricao": "Teclado gamer de membrana HyperX Alloy Core RGB com caixa original. Teclas e iluminação funcionando 100% (possui apenas detalhe estético de um cantinho quebrado/destapado).",
       "imagens": [
+        "teclado_1/Sem-Título-1.jpg",
         "teclado_1/IMG_7079.JPEG",
         "teclado_1/IMG_7086.JPEG",
         "teclado_1/IMG_7087.JPEG",
-        "teclado_1/IMG_7089.JPEG",
-        "teclado_1/Sem-Título-1.jpg"
+        "teclado_1/IMG_7089.JPEG"
       ],
       "rotulo_tamanho": "Modelo",
-      "imagem_capa": "teclado_1/IMG_7079.JPEG"
+      "imagem_capa": "teclado_1/Sem-Título-1.jpg"
     },
     {
       "id": "kit_processador_1",
@@ -1562,13 +1563,13 @@
       "status": "Disponível",
       "descricao": "1 pente de memória RAM para notebook Samsung 8GB 2400MHz DDR4 (confirmar especificações na etiqueta quando tirar foto).",
       "imagens": [
+        "memoria_ram_1/memoria_ram_1.3.jpeg",
         "memoria_ram_1/memoria_ram_1.1.jpeg",
-        "memoria_ram_1/memoria_ram_1.2.jpeg",
-        "memoria_ram_1/memoria_ram_1.3.jpeg"
+        "memoria_ram_1/memoria_ram_1.2.jpeg"
       ],
       "_ram3200Exact": true,
       "rotulo_tamanho": "Modelo",
-      "imagem_capa": "memoria_ram_1/memoria_ram_1.1.jpeg"
+      "imagem_capa": "memoria_ram_1/memoria_ram_1.3.jpeg"
     },
     {
       "id": "suporte_monitor_1",
@@ -1584,7 +1585,7 @@
       "preco": 35,
       "em_promocao": false,
       "preco_promocional": "",
-      "status": "Disponível",
+      "status": "Desativado",
       "descricao": "Suporte para monitor na cor preta em ótimo estado (ajustar na descrição se é braço articulado ou base elevadora de mesa).",
       "imagens": [],
       "rotulo_tamanho": "Modelo",
@@ -1604,7 +1605,7 @@
       "preco": 45,
       "em_promocao": false,
       "preco_promocional": "",
-      "status": "Disponível",
+      "status": "Desativado",
       "descricao": "Suporte para monitor na cor branca em ótimo estado, ideal para setup clean/branco (ajustar na descrição se é articulado ou de mesa).",
       "imagens": [],
       "rotulo_tamanho": "Modelo",
@@ -1616,7 +1617,7 @@
       "pasta_antiga": "novo",
       "categoria": "Eletrônicos e Informática",
       "tipo": "monitor",
-      "titulo": "Monitor Gamer LG 24\" LED Full HD 144Hz 1ms MBR (Tela Quebrada)",
+      "titulo": "Monitor Gamer QUEBRADO LG 24\" LED Full HD 144Hz 1ms MBR (Tela Quebrada)",
       "tamanho": "24 polegadas · 144Hz · 1ms",
       "marca": "LG",
       "estado": "Necessita reparo",
@@ -1652,13 +1653,13 @@
       "status": "Disponível",
       "descricao": "Calotas para roda de carro Fiat (informar quantidade e tamanho do aro na descrição após conferir).",
       "imagens": [
-        "calota_1/WhatsApp Image 2026-11-28 at 20.14.15 (1).jpeg",
-        "calota_1/WhatsApp Image 2026-11-28 at 20.14.15.jpeg"
+        "calota_1/WhatsApp Image 2026-11-28 at 20.14.15.jpeg",
+        "calota_1/WhatsApp Image 2026-11-28 at 20.14.15 (1).jpeg"
       ],
       "rotulo_tamanho": "Tamanho",
-      "imagem_capa": "calota_1/WhatsApp Image 2026-11-28 at 20.14.15 (1).jpeg"
+      "imagem_capa": "calota_1/WhatsApp Image 2026-11-28 at 20.14.15.jpeg"
     }
   ],
-  "_photoSyncVersion": "2026-11-29-full-sync",
+  "_photoSyncVersion": "2026-11-28-bota-v3",
   "whatsapp_contato": "5587988313831"
 }
