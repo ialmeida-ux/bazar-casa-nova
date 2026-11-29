@@ -142,15 +142,8 @@
         body: JSON.stringify({ visitorId })
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const stats = await response.json();
-      console.log("Estatísticas de acesso do Bazar:", {
-        pessoasUnicas: stats.pessoas_unicas,
-        ipsDiferentes: stats.ips_diferentes,
-        totalAcessos: stats.contagem_total_acessos
-      });
     } catch (error) {
-      console.error("Não foi possível registrar/consultar as visitas do Bazar:", error);
+      console.error("Não foi possível registrar a visita do Bazar:", error);
     }
   }
 
@@ -1262,6 +1255,23 @@
   }
 
   updateFilterBadges();
-  registerVisit();
+  const visitRegistration = registerVisit();
+  window.bazarStats = async function bazarStats() {
+    try {
+      await visitRegistration;
+      const response = await fetch("/api/visitas", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const stats = await response.json();
+      console.log("Estatísticas de acesso do Bazar:", {
+        pessoasUnicas: stats.pessoas_unicas,
+        ipsDiferentes: stats.ips_diferentes,
+        totalAcessos: stats.contagem_total_acessos
+      });
+      return stats;
+    } catch (error) {
+      console.error("Não foi possível consultar as estatísticas do Bazar:", error);
+    }
+  };
   loadCatalog();
 })();
