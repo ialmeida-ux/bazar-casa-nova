@@ -2,6 +2,7 @@
   const DEFAULT_WHATSAPP = "5587988313831";
   const BATCH_SIZE = 10;
   const VIEW_KEY = "bazar2026_public_view";
+  const VISITOR_ID_KEY = "bazar2026_analytics_visitor";
 
   const CATEGORY_ICONS = {
     "Roupas": "👗",
@@ -121,6 +122,36 @@
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
+  }
+
+  async function registerVisit() {
+    if (window.location.protocol === "file:") return;
+
+    try {
+      let visitorId = localStorage.getItem(VISITOR_ID_KEY);
+      if (!visitorId) {
+        visitorId = window.crypto && typeof window.crypto.randomUUID === "function"
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        localStorage.setItem(VISITOR_ID_KEY, visitorId);
+      }
+
+      const response = await fetch("/api/visitas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitorId })
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const stats = await response.json();
+      console.log("Estatísticas de acesso do Bazar:", {
+        pessoasUnicas: stats.pessoas_unicas,
+        ipsDiferentes: stats.ips_diferentes,
+        totalAcessos: stats.contagem_total_acessos
+      });
+    } catch (error) {
+      console.error("Não foi possível registrar/consultar as visitas do Bazar:", error);
+    }
   }
 
   function isAvailable(item) {
@@ -1231,5 +1262,6 @@
   }
 
   updateFilterBadges();
+  registerVisit();
   loadCatalog();
 })();
