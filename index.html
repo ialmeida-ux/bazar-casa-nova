@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Bazar 2026 — Catálogo Online</title>
-  <meta name="description" content="Confira os itens disponíveis no Bazar 2026 — roupas, acessórios, beleza e eletrônicos!" />
+  <title>Bazar de Casa Nova — Catálogo Online</title>
+  <meta name="description" content="Confira os itens disponíveis no Bazar de Casa Nova — roupas, acessórios, beleza e eletrônicos!" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,6 +27,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     img { image-orientation: from-image; }
+    i[class*="ph-"] { line-height: 1; }
     .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -61,6 +65,45 @@
       scroll-snap-align: center;
       scroll-snap-stop: always;
     }
+    /* Foto do modo tela cheia: nasce no topo, ocupa toda a largura e a base dissolve no fundo */
+    .feed-photo-fade {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: top center;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+    }
+    /* Bottom sheets (Filtros / Descrição completa) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,.55);
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      margin: 0 auto; width: 100%; max-width: 32rem;
+      max-height: 88vh; max-height: 88dvh;
+      display: flex; flex-direction: column;
+      background: #fff; color: #1c1917;
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: 0 -12px 40px rgba(0,0,0,.35);
+      transform: translateY(105%); visibility: hidden;
+      transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s .3s;
+    }
+    .sheet.open {
+      transform: translateY(0); visibility: visible;
+      transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s;
+    }
+    .sheet-grip { padding: 10px 0 6px; display: flex; justify-content: center; touch-action: none; cursor: grab; }
+    .sheet-grip span { width: 40px; height: 4px; border-radius: 999px; background: #d6d3d1; }
+    .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .sheet-footer { padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #f5f5f4; background: #fff; }
+    .sheet-label { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #a8a29e; margin-bottom: 8px; }
   </style>
 </head>
 <body class="bg-stone-100 text-stone-900 font-sans antialiased min-h-screen pb-20 selection:bg-violet-200">
@@ -73,7 +116,7 @@
       <div class="flex items-center justify-between gap-2">
         <div>
           <h1 id="bazarTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-900 flex items-center gap-1.5">
-            <span>🛍️</span> <span>Bazar 2026</span>
+            <i class="ph-bold ph-storefront text-violet-600 text-xl" aria-hidden="true"></i> <span>Bazar de Casa Nova</span>
           </h1>
           <p id="headerStats" class="text-[11px] sm:text-xs font-medium text-stone-500">
             Carregando catálogo...
@@ -82,45 +125,49 @@
 
         <!-- Alternador de Visualização -->
         <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 shrink-0" role="group" aria-label="Modo de visualização">
-          <button type="button" id="btnViewCards" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 bg-stone-900 text-white shadow-sm">
-            <span>⊞</span> <span>Cards</span>
+          <button type="button" id="btnViewCards" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-stone-900 text-white shadow-sm">
+            <i class="ph-bold ph-squares-four text-sm" aria-hidden="true"></i> <span>Cards</span>
           </button>
-          <button type="button" id="btnViewFeed" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 text-stone-600 hover:text-stone-900">
-            <span>📲</span> <span>Tela Cheia</span>
+          <button type="button" id="btnViewFeed" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-stone-600 hover:text-stone-900">
+            <i class="ph-bold ph-device-mobile text-sm" aria-hidden="true"></i> <span>Tela Cheia</span>
           </button>
         </div>
       </div>
 
-      <!-- Linha 2: Busca Rápida -->
-      <div class="relative">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm pointer-events-none">🔍</span>
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="Buscar peça, tamanho, marca, cor..."
-          class="w-full pl-9 pr-9 py-2 bg-stone-100 focus:bg-white border border-stone-200 focus:border-violet-500 rounded-xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition-all"
-        />
-        <button type="button" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 text-stone-600 text-xs font-bold items-center justify-center hover:bg-stone-300">
-          ✕
+      <!-- Linha 2: Busca Rápida + Filtros -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-base pointer-events-none" aria-hidden="true"></i>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar peça, tamanho, marca, cor..."
+            class="w-full pl-9 pr-9 py-2 bg-stone-100 focus:bg-white border border-stone-200 focus:border-violet-500 rounded-xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition-all"
+          />
+          <button type="button" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 text-stone-600 text-xs font-bold items-center justify-center hover:bg-stone-300" aria-label="Limpar busca">
+            <i class="ph-bold ph-x text-xs" aria-hidden="true"></i>
+          </button>
+        </div>
+        <button type="button" id="btnOpenFilters" class="shrink-0 px-3 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all">
+          <i class="ph-bold ph-sliders-horizontal text-base" aria-hidden="true"></i>
+          <span>Filtros</span>
+          <span id="cardsFilterCount" class="hidden min-w-[1rem] h-4 px-1 rounded-full bg-white text-stone-900 text-[10px] font-extrabold items-center justify-center">0</span>
         </button>
       </div>
 
       <!-- Linha 3: Filtro de Disponibilidade -->
       <div id="availabilityPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-        <button type="button" data-avail="ALL" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-stone-900 text-white border-stone-900">
-          Todos
+        <button type="button" data-avail="ALL" class="avail-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-stone-900 text-white border-stone-900">
+          <span>Todos</span>
         </button>
-        <button type="button" data-avail="DISPONIVEL" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
-          🟢 Disponíveis
+        <button type="button" data-avail="DISPONIVEL" class="avail-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          <i class="ph-fill ph-check-circle text-emerald-500 text-sm" aria-hidden="true"></i> <span>Disponíveis</span>
         </button>
-        <button type="button" data-avail="INDISPONIVEL" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
-          🔴 Indisponíveis
+        <button type="button" data-avail="INDISPONIVEL" class="avail-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          <i class="ph-fill ph-x-circle text-rose-500 text-sm" aria-hidden="true"></i> <span>Indisponíveis</span>
         </button>
-        <button type="button" data-avail="PROMO" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
-          🔥 Promoções
-        </button>
-        <button type="button" data-avail="DOACAO" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
-          🎁 Doações
+        <button type="button" data-avail="PROMO" class="avail-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          <i class="ph-fill ph-fire text-orange-500 text-sm" aria-hidden="true"></i> <span>Promoções</span>
         </button>
       </div>
 
@@ -151,7 +198,7 @@
     </div>
 
     <div id="errorState" class="hidden text-center py-16 px-4">
-      <div class="text-4xl mb-3">😕</div>
+      <div class="text-4xl text-stone-400 mb-3"><i class="ph-bold ph-smiley-sad" aria-hidden="true"></i></div>
       <h2 class="text-lg font-bold text-stone-800 mb-1">Não foi possível carregar os itens agora</h2>
       <p class="text-sm text-stone-500 mb-4">Verifique sua conexão e tente atualizar a página.</p>
       <button type="button" onclick="window.location.reload()" class="px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-bold shadow hover:bg-violet-700">
@@ -160,7 +207,7 @@
     </div>
 
     <div id="emptyState" class="hidden text-center py-16 px-4">
-      <div class="text-4xl mb-2">🔎</div>
+      <div class="text-4xl text-stone-400 mb-2"><i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i></div>
       <h2 class="text-base font-bold text-stone-800">Nenhum item encontrado nesse filtro</h2>
       <p class="text-xs text-stone-500 mt-1 mb-4">Tente limpar a busca ou escolher outra categoria.</p>
       <button type="button" id="btnResetFilters" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold">
@@ -175,48 +222,29 @@
         <span class="w-4 h-4 border-2 border-stone-300 border-t-violet-600 rounded-full animate-spin"></span>
         <span>Carregando mais itens...</span>
       </div>
-      <span id="endOfListMsg" class="hidden">✨ Você visualizou todos os itens deste filtro</span>
+      <span id="endOfListMsg" class="hidden"><i class="ph-fill ph-sparkle text-violet-500 mr-1 align-[-1px]" aria-hidden="true"></i>Você visualizou todos os itens deste filtro</span>
     </div>
   </main>
 
   <!-- MODO SCROLL INFINITO EM TELA CHEIA (Vertical = Produto | Horizontal = Imagens) -->
-  <section id="fullscreenFeedOverlay" class="fixed inset-0 z-50 hidden bg-stone-950 text-white select-none">
+  <section id="fullscreenFeedOverlay" class="fixed inset-0 z-50 hidden bg-black text-white select-none">
     <!-- Barra Superior Flutuante no Modo Tela Cheia -->
-    <div class="fixed top-0 inset-x-0 z-30 pt-3 pb-6 px-3.5 sm:px-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none">
-      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-        <div class="pointer-events-auto flex items-center gap-2 min-w-0">
-          <span class="text-sm font-extrabold tracking-tight truncate">🛍️ Bazar 2026</span>
-          <span id="feedPositionBadge" class="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-stone-200">
-            1 / 1
-          </span>
+    <div class="fixed top-0 inset-x-0 z-30 pt-[max(0.75rem,env(safe-area-inset-top))] pb-6 px-3.5 sm:px-6 bg-gradient-to-b from-black/70 via-black/25 to-transparent pointer-events-none">
+      <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+        <span id="feedPositionBadge" class="pointer-events-auto px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-md text-[11px] font-bold text-white/90">
+          1 / 1
+        </span>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button type="button" id="btnFeedFilter" class="px-3 py-1.5 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+            <i class="ph-bold ph-sliders-horizontal text-base" aria-hidden="true"></i>
+            <span>Filtros</span>
+            <span id="feedFilterCount" class="hidden min-w-[1rem] h-4 px-1 rounded-full bg-white text-stone-900 text-[10px] font-extrabold items-center justify-center">0</span>
+          </button>
+          <button type="button" id="btnExitFeed" class="px-3 py-1.5 rounded-full bg-black/35 hover:bg-black/55 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+            <i class="ph-bold ph-squares-four text-sm" aria-hidden="true"></i> <span>Cards</span>
+          </button>
         </div>
-
-        <button
-          type="button"
-          id="btnExitFeed"
-          class="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 shadow transition-all"
-        >
-          <span>⊞</span> <span>Ver em Cards</span>
-        </button>
-      </div>
-
-      <!-- Filtro rápido de disponibilidade dentro da Tela Cheia -->
-      <div id="feedAvailPills" class="max-w-2xl mx-auto mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto">
-        <button type="button" data-avail="ALL" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-white text-stone-900 border-white">
-          Todos
-        </button>
-        <button type="button" data-avail="DISPONIVEL" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
-          🟢 Disponíveis
-        </button>
-        <button type="button" data-avail="INDISPONIVEL" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
-          🔴 Indisponíveis
-        </button>
-        <button type="button" data-avail="PROMO" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
-          🔥 Promoções
-        </button>
-        <button type="button" data-avail="DOACAO" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
-          🎁 Doações
-        </button>
       </div>
     </div>
 
@@ -225,7 +253,7 @@
       <div id="feedSlidesContainer"></div>
       <!-- Sentinela de Scroll Infinito Vertical -->
       <div id="feedSentinel" class="h-24 flex items-center justify-center text-xs text-stone-400">
-        <span id="feedEndMsg" class="hidden">✨ Fim do catálogo</span>
+        <span id="feedEndMsg" class="hidden"><i class="ph-fill ph-sparkle text-amber-400 mr-1 align-[-1px]" aria-hidden="true"></i>Fim do catálogo</span>
       </div>
     </div>
   </section>
@@ -237,7 +265,7 @@
     aria-label="Voltar ao topo"
     class="hidden fixed bottom-5 right-4 z-30 w-11 h-11 rounded-full bg-stone-900/90 text-white shadow-lg items-center justify-center text-lg font-bold hover:bg-stone-900 active:scale-95 transition-all"
   >
-    ↑
+    <i class="ph-bold ph-arrow-up text-lg" aria-hidden="true"></i>
   </button>
 
   <!-- Lightbox Tela Cheia (Ao tocar em um card do modo Grade) -->
@@ -248,27 +276,64 @@
         <p id="lbCounter" class="text-xs text-stone-300"></p>
       </div>
       <button type="button" id="lbClose" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-2xl leading-none shrink-0" aria-label="Fechar">
-        ×
+        <i class="ph-bold ph-x text-lg" aria-hidden="true"></i>
       </button>
     </div>
 
     <button type="button" id="lbPrev" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl" aria-label="Foto anterior">
-      ‹
+      <i class="ph-bold ph-caret-left text-xl" aria-hidden="true"></i>
     </button>
 
     <img id="lbImage" src="" alt="Foto ampliada" class="max-w-[96vw] max-h-[80vh] object-contain rounded-lg transition-opacity duration-150" />
 
     <button type="button" id="lbNext" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl" aria-label="Próxima foto">
-      ›
+      <i class="ph-bold ph-caret-right text-xl" aria-hidden="true"></i>
     </button>
 
     <div id="lbFooter" class="absolute bottom-0 inset-x-0 p-4 flex items-center justify-between gap-3 bg-gradient-to-t from-black/75 to-transparent">
       <div id="lbPrice" class="text-white font-extrabold text-base"></div>
       <a id="lbWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow flex items-center gap-1.5">
-        <span>💬</span> <span>Tenho interesse</span>
+        <i class="ph-fill ph-whatsapp-logo text-base" aria-hidden="true"></i> <span>Tenho interesse</span>
       </a>
     </div>
   </div>
+
+  <!-- BOTTOM SHEETS -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <section id="filterSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="filterSheetTitle">
+    <div class="sheet-grip" data-sheet-drag><span></span></div>
+    <div class="px-5 pb-3 flex items-center justify-between" data-sheet-drag>
+      <h2 id="filterSheetTitle" class="text-lg font-extrabold text-stone-900">Filtros</h2>
+      <div class="flex items-center gap-1">
+        <button type="button" id="btnFilterClear" class="px-2 py-1 text-sm font-bold text-violet-600 hover:text-violet-700">Limpar</button>
+        <button type="button" id="btnFilterClose" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-xl leading-none flex items-center justify-center" aria-label="Fechar"><i class="ph-bold ph-x text-base" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="sheet-body px-5 pb-5 space-y-6">
+      <div>
+        <h3 class="sheet-label">Disponibilidade</h3>
+        <div id="fsAvail" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div>
+        <h3 class="sheet-label">Categoria</h3>
+        <div id="fsCat" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div>
+        <h3 class="sheet-label">Faixa de preço</h3>
+        <div id="fsPrice" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" id="btnFilterApply" class="w-full py-3.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-sm transition-all">Ver itens</button>
+    </div>
+  </section>
+
+  <section id="detailSheet" class="sheet" role="dialog" aria-modal="true" aria-label="Descrição completa">
+    <div class="sheet-grip" data-sheet-drag><span></span></div>
+    <div id="detailSheetBody" class="sheet-body px-5 pt-2 pb-5"></div>
+    <div id="detailSheetFooter" class="sheet-footer"></div>
+  </section>
 
   <script src="./vitrine.js" defer></script>
 </body>

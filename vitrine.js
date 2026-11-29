@@ -12,13 +12,30 @@
   };
 
   const ROTULO_ICONS = {
-    "Tamanho": "📏",
-    "Tamanho / Veste": "📏",
-    "Tipo": "📌",
-    "Quantidade": "📦",
-    "Modelo": "⚙️",
-    "Calça": "👟"
+    "Tamanho": "ph-ruler",
+    "Tamanho / Veste": "ph-ruler",
+    "Tipo": "ph-push-pin",
+    "Quantidade": "ph-package",
+    "Modelo": "ph-gear",
+    "Calça": "ph-sneaker"
   };
+
+  // Faixas de preço do filtro (usa o preço efetivo: promoção/doação já considerados)
+  const PRICE_RANGES = [
+    { id: "ALL",    label: "Qualquer preço",   min: -Infinity, max: Infinity },
+    { id: "0-10",   label: "Até R$ 10",        min: -Infinity, max: 10 },
+    { id: "10-20",  label: "R$ 10 a R$ 20",    min: 10,        max: 20 },
+    { id: "20-50",  label: "R$ 20 a R$ 50",    min: 20,        max: 50 },
+    { id: "50-100", label: "R$ 50 a R$ 100",   min: 50,        max: 100 },
+    { id: "100+",   label: "Acima de R$ 100",  min: 100,       max: Infinity }
+  ];
+
+  const AVAIL_OPTIONS = [
+    { id: "ALL",          label: "Todos",         iconHtml: "" },
+    { id: "DISPONIVEL",   label: "Disponíveis",   iconHtml: '<i class="ph-fill ph-check-circle text-emerald-500 text-sm" aria-hidden="true"></i>' },
+    { id: "INDISPONIVEL", label: "Indisponíveis", iconHtml: '<i class="ph-fill ph-x-circle text-rose-500 text-sm" aria-hidden="true"></i>' },
+    { id: "PROMO",        label: "Promoções",     iconHtml: '<i class="ph-fill ph-fire text-orange-500 text-sm" aria-hidden="true"></i>' }
+  ];
 
   const state = {
     whatsapp: DEFAULT_WHATSAPP,
@@ -28,8 +45,9 @@
     renderedFeedCount: 0,
     activeFeedIndex: 0,
     viewMode: localStorage.getItem(VIEW_KEY) === "feed" ? "feed" : "cards", // "cards" | "feed"
-    availFilter: "ALL",       // "ALL" | "DISPONIVEL" | "INDISPONIVEL" | "PROMO" | "DOACAO"
+    availFilter: "ALL",       // "ALL" | "DISPONIVEL" | "INDISPONIVEL" | "PROMO"
     categoryFilter: "ALL",
+    priceFilter: "ALL",       // id de PRICE_RANGES
     search: "",
     carouselIdx: {},          // item.id -> current photo index
     expandedDesc: new Set(),
@@ -62,7 +80,15 @@
   const elFeedEndMsg = document.getElementById("feedEndMsg");
   const elFeedPosBadge = document.getElementById("feedPositionBadge");
   const elBtnExitFeed = document.getElementById("btnExitFeed");
-  const elFeedAvailPills = document.getElementById("feedAvailPills");
+  const elBtnFeedFilter = document.getElementById("btnFeedFilter");
+  const elFeedFilterCount = document.getElementById("feedFilterCount");
+  const elBtnOpenFilters = document.getElementById("btnOpenFilters");
+  const elCardsFilterCount = document.getElementById("cardsFilterCount");
+
+  // Bottom sheets
+  const elSheetBackdrop = document.getElementById("sheetBackdrop");
+  const elFilterSheet = document.getElementById("filterSheet");
+  const elDetailSheet = document.getElementById("detailSheet");
 
   // Lightbox Elements
   const elLbModal = document.getElementById("lightboxModal");
@@ -175,7 +201,7 @@
         state.whatsapp = String(data.whatsapp_contato).replace(/\D/g, "") || DEFAULT_WHATSAPP;
       }
       if (data.titulo_bazar) {
-        elBazarTitle.innerHTML = `<span>🛍️</span> <span>${escapeHtml(data.titulo_bazar)}</span>`;
+        elBazarTitle.innerHTML = `<i class="ph-bold ph-storefront text-violet-600 text-xl" aria-hidden="true"></i> <span>${escapeHtml(data.titulo_bazar)}</span>`;
       }
 
       const publicItems = (data.itens || [])
@@ -222,13 +248,13 @@
         ? state.allPublicItems.length
         : state.allPublicItems.filter(i => i.categoria === cat).length;
       const label = cat === "ALL"
-        ? `Todas as categorias (${count})`
-        : `${CATEGORY_ICONS[cat] || "📦"} ${escapeHtml(cat)} (${count})`;
+        ? `<span>Todas as categorias (${count})</span>`
+        : `<span>${CATEGORY_ICONS[cat] || "📦"}</span> <span>${escapeHtml(cat)} (${count})</span>`;
       const active = state.categoryFilter === cat;
       const cls = active
         ? "bg-violet-600 text-white border-violet-600 shadow-sm"
         : "bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100";
-      return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border transition-all ${cls}">${label}</button>`;
+      return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all ${cls}">${label}</button>`;
     }).join("");
 
     elCatPills.querySelectorAll(".cat-pill").forEach(btn => {
@@ -244,15 +270,8 @@
     elAvailPills.querySelectorAll(".avail-pill").forEach(btn => {
       const active = btn.dataset.avail === state.availFilter;
       btn.className = active
-        ? "avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-stone-900 text-white border-stone-900 shadow-sm"
-        : "avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300";
-    });
-
-    elFeedAvailPills.querySelectorAll(".feed-avail-pill").forEach(btn => {
-      const active = btn.dataset.avail === state.availFilter;
-      btn.className = active
-        ? "feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-white text-stone-900 border-white shadow"
-        : "feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm";
+        ? "avail-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-stone-900 text-white border-stone-900 shadow-sm"
+        : "avail-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300";
     });
   }
 
@@ -260,12 +279,12 @@
     const isFeed = state.viewMode === "feed";
 
     elBtnCards.className = !isFeed
-      ? "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 bg-stone-900 text-white shadow-sm"
-      : "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 text-stone-600 hover:text-stone-900";
+      ? "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-stone-900 text-white shadow-sm"
+      : "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-stone-600 hover:text-stone-900";
 
     elBtnFeed.className = isFeed
-      ? "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 bg-stone-900 text-white shadow-sm"
-      : "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 text-stone-600 hover:text-stone-900";
+      ? "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-stone-900 text-white shadow-sm"
+      : "view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-stone-600 hover:text-stone-900";
 
     if (isFeed) {
       elFeedOverlay.classList.remove("hidden");
@@ -278,21 +297,50 @@
     }
   }
 
-  function matchesCurrentFilters(item) {
-    if (state.categoryFilter !== "ALL" && item.categoria !== state.categoryFilter) {
-      return false;
-    }
-    if (state.availFilter === "DISPONIVEL" && !isAvailable(item)) return false;
-    if (state.availFilter === "INDISPONIVEL" && isAvailable(item)) return false;
-    if (state.availFilter === "PROMO" && !(isAvailable(item) && hasValidPromo(item))) return false;
-    if (state.availFilter === "DOACAO" && item.modalidade !== "doacao") return false;
+  function matchesFilters(item, f) {
+    if (f.cat !== "ALL" && item.categoria !== f.cat) return false;
+    if (f.avail === "DISPONIVEL" && !isAvailable(item)) return false;
+    if (f.avail === "INDISPONIVEL" && isAvailable(item)) return false;
+    if (f.avail === "PROMO" && !(isAvailable(item) && hasValidPromo(item))) return false;
 
-    if (state.search.trim()) {
-      const q = state.search.toLowerCase();
+    if (f.price !== "ALL") {
+      const range = PRICE_RANGES.find(r => r.id === f.price);
+      if (range) {
+        const p = getEffectivePrice(item);
+        if (!(p > range.min && p <= range.max)) return false;
+      }
+    }
+
+    if (f.search && f.search.trim()) {
+      const q = f.search.toLowerCase();
       const hay = `${item.titulo || ""} ${item.categoria || ""} ${item.tipo || ""} ${item.marca || ""} ${item.tamanho || ""} ${item.estado || ""} ${item.descricao || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
+  }
+
+  function currentFilters() {
+    return { avail: state.availFilter, cat: state.categoryFilter, price: state.priceFilter, search: state.search };
+  }
+
+  function matchesCurrentFilters(item) {
+    return matchesFilters(item, currentFilters());
+  }
+
+  function countActiveFilters() {
+    return (state.availFilter !== "ALL" ? 1 : 0)
+         + (state.categoryFilter !== "ALL" ? 1 : 0)
+         + (state.priceFilter !== "ALL" ? 1 : 0);
+  }
+
+  function updateFilterBadges() {
+    const n = countActiveFilters();
+    [elFeedFilterCount, elCardsFilterCount].forEach(el => {
+      if (!el) return;
+      el.textContent = String(n);
+      el.classList.toggle("hidden", n === 0);
+      el.classList.toggle("flex", n > 0);
+    });
   }
 
   function applyFiltersAndResetScroll() {
@@ -300,6 +348,7 @@
     state.renderedCardsCount = 0;
     state.renderedFeedCount = 0;
     state.activeFeedIndex = 0;
+    updateFilterBadges();
     elGrid.innerHTML = "";
     elFeedSlides.innerHTML = "";
     elFeedVerticalTrack.scrollTop = 0;
@@ -312,11 +361,14 @@
       elFeedPosBadge.textContent = "0 / 0";
       elFeedSlides.innerHTML = `
         <div class="feed-slide-snap w-full flex flex-col items-center justify-center text-center px-6">
-          <div class="text-4xl mb-2">🔎</div>
+          <div class="text-4xl text-stone-400 mb-2"><i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i></div>
           <p class="text-base font-bold text-white">Nenhum item neste filtro</p>
-          <p class="text-xs text-stone-400 mt-1">Escolha outra opção acima para continuar navegando.</p>
+          <p class="text-xs text-stone-400 mt-1 mb-4">Ajuste os filtros para continuar navegando.</p>
+          <button type="button" class="feed-empty-filter px-5 py-2.5 rounded-full bg-white text-stone-900 text-sm font-extrabold">Ajustar filtros</button>
         </div>
       `;
+      const emptyBtn = elFeedSlides.querySelector(".feed-empty-filter");
+      if (emptyBtn) emptyBtn.addEventListener("click", openFilterSheet);
       return;
     }
 
@@ -331,8 +383,8 @@
   function buildPriceBlockHTML(item, darkTheme = false) {
     if (item.modalidade === "doacao" || (Number(item.preco) === 0 && !hasValidPromo(item))) {
       return darkTheme
-        ? `<div class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-extrabold text-sm">💚 DOAÇÃO</div>`
-        : `<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm">💚 DOAÇÃO</div>`;
+        ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-extrabold text-sm"><i class="ph-fill ph-heart text-emerald-400" aria-hidden="true"></i> <span>DOAÇÃO</span></div>`
+        : `<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm"><i class="ph-fill ph-heart text-emerald-600" aria-hidden="true"></i> <span>DOAÇÃO</span></div>`;
     }
     if (hasValidPromo(item)) {
       const oldP = Number(item.preco || 0);
@@ -361,19 +413,19 @@
     const available = isAvailable(item);
     if (!available) {
       return item.status === "Reservado"
-        ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">⏳ Reservado</span>`
-        : `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">🔴 Vendido</span>`;
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold uppercase tracking-wide shadow"><i class="ph-bold ph-hourglass-medium" aria-hidden="true"></i> <span>Reservado</span></span>`
+        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow"><i class="ph-fill ph-x-circle" aria-hidden="true"></i> <span>Vendido</span></span>`;
     }
     if (item.modalidade === "doacao") {
-      return `<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">💚 Doação</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow"><i class="ph-fill ph-heart" aria-hidden="true"></i> <span>Doação</span></span>`;
     }
     if (hasValidPromo(item)) {
-      return `<span class="px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">🔥 Promoção</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[11px] font-extrabold uppercase tracking-wide shadow"><i class="ph-fill ph-fire" aria-hidden="true"></i> <span>Promoção</span></span>`;
     }
     if (item.modalidade === "kit") {
-      return `<span class="px-2.5 py-1 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">🔥 Kit</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow"><i class="ph-fill ph-package" aria-hidden="true"></i> <span>Kit</span></span>`;
     }
-    return `<span class="px-2 py-0.5 rounded-lg bg-emerald-600/90 text-white text-[10px] font-bold shadow">Disponível</span>`;
+    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-600/90 text-white text-[10px] font-bold shadow">Disponível</span>`;
   }
 
   /* =========================================================
@@ -403,6 +455,7 @@
 
     const card = document.createElement("article");
     card.dataset.id = item.id;
+    card.dataset.cardIdx = String(itemGlobalIdx);
     card.className = `animate-fade-up bg-white rounded-2xl overflow-hidden border transition-shadow flex flex-col ${
       available
         ? "border-stone-200/90 shadow-sm hover:shadow-md"
@@ -410,7 +463,7 @@
     }`;
 
     const rotulo = item.rotulo_tamanho || "Tamanho";
-    const rotEmoji = ROTULO_ICONS[rotulo] || "📏";
+    const rotIcon = ROTULO_ICONS[rotulo] || "ph-ruler";
     const isExpanded = state.expandedDesc.has(item.id);
     const descText = (item.descricao || "").trim();
 
@@ -431,21 +484,21 @@
           />
           ${!available ? `
             <div class="absolute inset-0 bg-black/25 pointer-events-none flex items-center justify-center">
-              <span class="px-4 py-1.5 rounded-xl bg-black/75 text-white text-xs sm:text-sm font-extrabold tracking-wider uppercase border border-white/20">
-                ${item.status === "Reservado" ? "⏳ Reservado" : "Indisponível · Vendido"}
+              <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-black/75 text-white text-xs sm:text-sm font-extrabold tracking-wider uppercase border border-white/20">
+                ${item.status === "Reservado" ? '<i class="ph-bold ph-hourglass-medium" aria-hidden="true"></i> <span>Reservado</span>' : '<span>Indisponível · Vendido</span>'}
               </span>
             </div>
           ` : ""}
           ${hasMany ? `
-            <button type="button" class="btn-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-lg leading-none" aria-label="Foto anterior">‹</button>
-            <button type="button" class="btn-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-lg leading-none" aria-label="Próxima foto">›</button>
+            <button type="button" class="btn-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-lg leading-none" aria-label="Foto anterior"><i class="ph-bold ph-caret-left text-sm" aria-hidden="true"></i></button>
+            <button type="button" class="btn-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-lg leading-none" aria-label="Próxima foto"><i class="ph-bold ph-caret-right text-sm" aria-hidden="true"></i></button>
             <div class="absolute bottom-2.5 inset-x-3 z-10 flex items-center justify-center gap-1 pointer-events-none">
               ${imgs.slice(0, 10).map((_, di) => `<span class="card-dot ${di === idx ? "h-1.5 w-3.5 bg-white" : "h-1.5 w-1.5 bg-white/55"} rounded-full transition-all"></span>`).join("")}
             </div>
           ` : ""}
         ` : `
           <div class="w-full h-full flex flex-col items-center justify-center text-stone-500 p-4 text-center bg-stone-100">
-            <span class="text-3xl mb-1">📷</span>
+            <i class="ph-bold ph-camera text-3xl mb-1 text-stone-400" aria-hidden="true"></i>
             <span class="text-xs font-bold text-stone-600">Foto em breve</span>
           </div>
         `}
@@ -454,7 +507,7 @@
       <div class="p-3 sm:p-3.5 space-y-2 flex-1 flex flex-col justify-between">
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-1 text-[10px] sm:text-xs font-semibold text-stone-400">
-            <span class="truncate">${CATEGORY_ICONS[item.categoria] || "🛍️"} ${escapeHtml(item.categoria)}</span>
+            <span class="truncate inline-flex items-center gap-1"><span>${CATEGORY_ICONS[item.categoria] || "🛍️"}</span> <span>${escapeHtml(item.categoria)}</span></span>
             ${item.marca && item.marca !== "Genérico" ? `<span class="truncate font-bold text-stone-500">${escapeHtml(item.marca)}</span>` : ""}
           </div>
 
@@ -467,12 +520,12 @@
           <div class="flex flex-wrap gap-1 pt-0.5">
             ${item.tamanho && item.tamanho.trim() ? `
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[11px] font-semibold">
-                ${rotEmoji} <strong class="font-bold">${escapeHtml(rotulo)}:</strong> ${escapeHtml(item.tamanho)}
+                <i class="ph-bold ${rotIcon}" aria-hidden="true"></i> <strong class="font-bold">${escapeHtml(rotulo)}:</strong> ${escapeHtml(item.tamanho)}
               </span>
             ` : ""}
             ${item.estado && item.estado.trim() ? `
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 text-[11px] font-semibold">
-                ✨ ${escapeHtml(item.estado)}
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 text-[11px] font-semibold">
+                <i class="ph-fill ph-sparkle text-violet-600" aria-hidden="true"></i> ${escapeHtml(item.estado)}
               </span>
             ` : ""}
           </div>
@@ -499,11 +552,11 @@
               rel="noopener noreferrer"
               class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all"
             >
-              <span>💬</span> <span>Tenho interesse</span>
+              <i class="ph-fill ph-whatsapp-logo text-base" aria-hidden="true"></i> <span>Tenho interesse</span>
             </a>
           ` : `
-            <div class="w-full py-2 px-3 rounded-xl bg-stone-200 text-stone-500 font-bold text-xs text-center cursor-not-allowed">
-              ${item.status === "Reservado" ? "⏳ Reservado" : "🔴 Indisponível"}
+            <div class="w-full py-2 px-3 rounded-xl bg-stone-200 text-stone-500 font-bold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
+              ${item.status === "Reservado" ? '<i class="ph-bold ph-hourglass-medium" aria-hidden="true"></i> <span>Reservado</span>' : '<i class="ph-fill ph-x-circle" aria-hidden="true"></i> <span>Indisponível</span>'}
             </div>
           `}
         </div>
@@ -601,142 +654,124 @@
     });
   }, { root: elFeedVerticalTrack, threshold: 0.55 });
 
+  // Selo minimalista do modo tela cheia: só aparece quando há algo relevante (não mostra "Disponível")
+  function buildFeedBadge(item) {
+    const base = "px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide";
+    if (!isAvailable(item)) {
+      return item.status === "Reservado"
+        ? `<span class="${base} bg-amber-500 text-white">Reservado</span>`
+        : `<span class="${base} bg-rose-600 text-white">Vendido</span>`;
+    }
+    if (item.modalidade === "doacao") return `<span class="${base} bg-emerald-600 text-white">Doação</span>`;
+    if (hasValidPromo(item)) return `<span class="${base} bg-orange-500 text-white">Promoção</span>`;
+    if (item.modalidade === "kit") return `<span class="${base} bg-violet-600 text-white">Kit</span>`;
+    return "";
+  }
+
   function createFullscreenSlide(item, feedIdx) {
     const available = isAvailable(item);
     const imgs = Array.isArray(item.imagens) ? item.imagens : [];
     const hasMany = imgs.length > 1;
     const rotulo = item.rotulo_tamanho || "Tamanho";
-    const rotEmoji = ROTULO_ICONS[rotulo] || "📏";
-    const descText = (item.descricao || "").trim();
 
     const slide = document.createElement("article");
-    slide.className = "feed-slide-snap relative w-full bg-stone-950 overflow-hidden flex items-center justify-center";
+    slide.className = "feed-slide-snap relative w-full bg-black overflow-hidden";
     slide.dataset.feedIdx = String(feedIdx);
     slide.dataset.id = item.id;
 
+    const metaParts = [];
+    if (item.tamanho && item.tamanho.trim()) {
+      metaParts.push(`${escapeHtml(rotulo.split(" / ")[0])} ${escapeHtml(item.tamanho.trim())}`);
+    }
+    if (item.estado && item.estado.trim()) metaParts.push(escapeHtml(item.estado.trim()));
+    const metaLine = metaParts.join(" · ");
+    const badgeHTML = buildFeedBadge(item);
+
     slide.innerHTML = `
-      <!-- Faixa Horizontal Nativa de Imagens (Scroll Lateral = Passa Fotos) -->
+      <!-- Fotos (scroll lateral = passa as fotos). A imagem nasce no topo e desce;
+           a base dela some em degradê sobre um fundo desfocado da própria foto. -->
       ${imgs.length > 0 ? `
         <div class="feed-horizontal-snap w-full h-full flex overflow-x-auto no-scrollbar">
           ${imgs.map((imgRel, photoIdx) => `
-            <div class="feed-photo-snap relative w-full h-full shrink-0 flex items-center justify-center overflow-hidden bg-stone-950">
-              <!-- Fundo desfocado ambiente para preencher toda a tela sem cortar a peça -->
+            <div class="feed-photo-snap relative w-full h-full shrink-0 overflow-hidden bg-black">
               <img
                 src="${encodeImgPath(imgRel)}"
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
-                class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-35 pointer-events-none"
+                class="absolute inset-0 w-full h-full object-cover scale-125 blur-3xl opacity-80 pointer-events-none"
               />
               <img
                 src="${encodeImgPath(imgRel)}"
                 alt="${escapeHtml(item.titulo)} - foto ${photoIdx + 1}"
                 loading="${feedIdx < 2 && photoIdx === 0 ? "eager" : "lazy"}"
                 decoding="async"
-                class="relative z-10 w-full h-full object-contain ${!available ? "grayscale-[45%]" : ""}"
+                class="feed-photo-fade absolute top-0 inset-x-0 ${!available ? "grayscale-[50%] opacity-80" : ""}"
               />
             </div>
           `).join("")}
         </div>
 
-        ${!available ? `
-          <div class="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
-            <span class="px-5 py-2 rounded-2xl bg-black/80 text-white text-sm sm:text-base font-extrabold tracking-wider uppercase border border-white/25 shadow-xl">
-              ${item.status === "Reservado" ? "⏳ Item Reservado" : "🔴 Indisponível · Vendido"}
-            </span>
-          </div>
-        ` : ""}
-
         ${hasMany ? `
-          <button type="button" class="feed-photo-prev hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 text-white items-center justify-center text-2xl border border-white/15" aria-label="Foto anterior">‹</button>
-          <button type="button" class="feed-photo-next hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 text-white items-center justify-center text-2xl border border-white/15" aria-label="Próxima foto">›</button>
+          <button type="button" class="feed-photo-prev hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center text-2xl border border-white/15" aria-label="Foto anterior"><i class="ph-bold ph-caret-left text-lg" aria-hidden="true"></i></button>
+          <button type="button" class="feed-photo-next hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center text-2xl border border-white/15" aria-label="Próxima foto"><i class="ph-bold ph-caret-right text-lg" aria-hidden="true"></i></button>
         ` : ""}
       ` : `
-        <div class="w-full h-full flex flex-col items-center justify-center text-stone-400 p-6 text-center">
-          <span class="text-5xl mb-2">📷</span>
+        <div class="w-full h-full flex flex-col items-center justify-center text-stone-500 p-6 text-center">
+          <i class="ph-bold ph-camera text-5xl mb-2 text-stone-500" aria-hidden="true"></i>
           <span class="text-sm font-bold">Foto em breve</span>
         </div>
       `}
 
-      <!-- Rodapé Sobreposto com Informações e Botão WhatsApp -->
-      <div class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-16 pb-5 sm:pb-7 px-4 sm:px-8 pointer-events-none">
-        <div class="max-w-2xl mx-auto space-y-2.5">
+      <!-- Degradê inferior fixo: esconde qualquer diferença de altura entre as fotos -->
+      <div class="absolute inset-x-0 bottom-0 z-10 h-[58%] bg-gradient-to-t from-black via-black/85 to-transparent pointer-events-none"></div>
 
-          <!-- Indicador de fotos + Badges -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              ${buildTopStatusBadge(item)}
-              <span class="text-xs font-semibold text-stone-300">
-                ${CATEGORY_ICONS[item.categoria] || "🛍️"} ${escapeHtml(item.categoria)}
-              </span>
-            </div>
+      <!-- Informações essenciais -->
+      <div class="absolute bottom-0 inset-x-0 z-20 px-4 sm:px-8 pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))] pointer-events-none">
+        <div class="max-w-md mx-auto space-y-2.5">
 
-            ${hasMany ? `
-              <div class="flex items-center gap-2">
+          ${(badgeHTML || hasMany) ? `
+            <div class="flex items-center justify-between gap-3 min-h-[1.5rem]">
+              <div>${badgeHTML}</div>
+              ${hasMany ? `
                 <div class="flex items-center gap-1">
-                  ${imgs.slice(0, 12).map((_, di) => `<span class="feed-dot ${di === 0 ? "w-4 bg-white" : "w-1.5 bg-white/45"} h-1.5 rounded-full transition-all"></span>`).join("")}
+                  ${imgs.slice(0, 12).map((_, di) => `<span class="feed-dot ${di === 0 ? "w-4 bg-white" : "w-1.5 bg-white/40"} h-1.5 rounded-full transition-all"></span>`).join("")}
                 </div>
-                <span class="feed-photo-counter px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[11px] font-bold">
-                  1/${imgs.length}
-                </span>
-              </div>
-            ` : ""}
-          </div>
-
-          <h2 class="text-lg sm:text-xl font-extrabold text-white leading-snug drop-shadow">
-            ${escapeHtml(item.titulo)}
-          </h2>
-
-          ${buildPriceBlockHTML(item, true)}
-
-          <!-- Especificações (Tamanho/Modelo, Marca e Estado) -->
-          <div class="flex flex-wrap gap-1.5">
-            ${item.tamanho && item.tamanho.trim() ? `
-              <span class="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-white text-xs font-semibold">
-                ${rotEmoji} <strong>${escapeHtml(rotulo)}:</strong> ${escapeHtml(item.tamanho)}
-              </span>
-            ` : ""}
-            ${item.marca && item.marca.trim() ? `
-              <span class="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-stone-200 text-xs font-semibold">
-                🏷️ ${escapeHtml(item.marca)}
-              </span>
-            ` : ""}
-            ${item.estado && item.estado.trim() ? `
-              <span class="px-2.5 py-1 rounded-lg bg-violet-500/30 border border-violet-400/30 text-violet-100 text-xs font-semibold">
-                ✨ ${escapeHtml(item.estado)}
-              </span>
-            ` : ""}
-          </div>
-
-          ${descText ? `
-            <div class="pointer-events-auto">
-              <p class="feed-desc text-xs sm:text-sm text-stone-200 leading-relaxed line-clamp-2">
-                ${escapeHtml(descText)}
-              </p>
-              ${descText.length > 90 ? `
-                <button type="button" class="feed-desc-toggle text-xs font-bold text-violet-300 hover:underline mt-0.5">
-                  ler mais
-                </button>
               ` : ""}
             </div>
           ` : ""}
 
-          <!-- CTA WhatsApp -->
-          <div class="pt-1 pointer-events-auto">
-            ${available ? `
-              <a
-                href="${buildWhatsAppLink(item)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition-all"
-              >
-                <span>💬</span> <span>Tenho interesse neste item</span>
-              </a>
-            ` : `
-              <div class="w-full py-2.5 px-4 rounded-xl bg-white/15 text-stone-300 font-bold text-xs sm:text-sm text-center">
-                ${item.status === "Reservado" ? "⏳ Reservado no momento" : "🔴 Item já vendido"}
-              </div>
-            `}
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight line-clamp-2">
+              ${escapeHtml(item.titulo)}
+            </h2>
+            ${metaLine ? `<p class="mt-1 text-[13px] font-medium text-stone-300">${metaLine}</p>` : ""}
+            <button type="button" class="feed-more-btn pointer-events-auto mt-1.5 -ml-1 px-1 py-1 text-[13px] font-bold text-white/90 hover:text-white flex items-center gap-1">
+              <span class="underline underline-offset-4 decoration-white/40">Ver descrição completa</span>
+              <i class="ph-bold ph-caret-right text-xs" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-0.5">
+            <div class="min-w-0">${buildPriceBlockHTML(item, true)}</div>
+
+            <div class="pointer-events-auto shrink-0">
+              ${available ? `
+                <a
+                  href="${buildWhatsAppLink(item)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-5 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-extrabold text-sm shadow-lg shadow-emerald-900/40 flex items-center gap-2 transition-all"
+                >
+                  <i class="ph-fill ph-whatsapp-logo text-lg" aria-hidden="true"></i>
+                  <span>Tenho interesse</span>
+                </a>
+              ` : `
+                <div class="px-5 py-3 rounded-full bg-white/15 text-stone-300 font-bold text-sm">
+                  ${item.status === "Reservado" ? "Reservado" : "Vendido"}
+                </div>
+              `}
+            </div>
           </div>
         </div>
       </div>
@@ -756,7 +791,7 @@
         dots.forEach((d, di) => {
           d.className = di === curIdx
             ? "feed-dot w-4 h-1.5 rounded-full bg-white transition-all"
-            : "feed-dot w-1.5 h-1.5 rounded-full bg-white/45 transition-all";
+            : "feed-dot w-1.5 h-1.5 rounded-full bg-white/40 transition-all";
         });
       }, { passive: true });
 
@@ -774,14 +809,8 @@
       }
     }
 
-    const descToggle = slide.querySelector(".feed-desc-toggle");
-    if (descToggle) {
-      descToggle.addEventListener("click", () => {
-        const p = slide.querySelector(".feed-desc");
-        const clamped = p.classList.toggle("line-clamp-2");
-        descToggle.textContent = clamped ? "ler mais" : "ocultar";
-      });
-    }
+    const moreBtn = slide.querySelector(".feed-more-btn");
+    if (moreBtn) moreBtn.addEventListener("click", () => openDetailSheet(item));
 
     slideObserver.observe(slide);
     return slide;
@@ -817,7 +846,7 @@
     syncViewModeState();
 
     requestAnimationFrame(() => {
-      const targetSlide = elFeedSlides.querySelector(`.feed-slide-snap[data-feedIdx], .feed-slide-snap[data-feed-idx="${targetIndex}"]`);
+      const targetSlide = elFeedSlides.querySelector(`.feed-slide-snap[data-feed-idx="${targetIndex}"]`);
       if (targetSlide) {
         targetSlide.scrollIntoView({ behavior: "instant" });
       }
@@ -843,6 +872,10 @@
 
   /* Atalhos de teclado no Modo Tela Cheia (Setas Cima/Baixo = Produto, Esq/Dir = Foto, Esc = Cards) */
   document.addEventListener("keydown", (e) => {
+    if (activeSheet) {
+      if (e.key === "Escape") closeSheet();
+      return;
+    }
     if (state.lightboxItem) {
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") stepLightbox(-1);
@@ -899,11 +932,62 @@
   });
 
   /* Alternância de Modo de Visualização e Filtros */
+  function getCurrentFeedIndex() {
+    if (!elFeedOverlay.classList.contains("hidden") && elFeedVerticalTrack.clientHeight > 0) {
+      const calcIdx = Math.round(elFeedVerticalTrack.scrollTop / elFeedVerticalTrack.clientHeight);
+      if (calcIdx >= 0 && calcIdx < state.filteredItems.length) {
+        return calcIdx;
+      }
+    }
+    return Math.min(Math.max(0, state.activeFeedIndex || 0), Math.max(0, state.filteredItems.length - 1));
+  }
+
+  function scrollCardsToIndex(targetIdx) {
+    if (state.filteredItems.length === 0) return;
+
+    while (state.renderedCardsCount <= targetIdx && state.renderedCardsCount < state.filteredItems.length) {
+      renderNextCardsBatch();
+    }
+
+    const targetItem = state.filteredItems[targetIdx];
+    const targetCard = elGrid.querySelector(`article[data-card-idx="${targetIdx}"]`) || elGrid.children[targetIdx];
+    if (!targetCard) return;
+
+    if (targetItem) {
+      updateCardCarouselDOM(targetCard, targetItem);
+    }
+
+    requestAnimationFrame(() => {
+      const headerEl = document.querySelector("header");
+      const headerH = headerEl ? headerEl.offsetHeight : 0;
+      const rect = targetCard.getBoundingClientRect();
+      const targetTop = Math.max(0, window.scrollY + rect.top - headerH - 12);
+
+      const htmlEl = document.documentElement;
+      const prevBehavior = htmlEl.style.scrollBehavior;
+      htmlEl.style.scrollBehavior = "auto";
+      window.scrollTo({ top: targetTop, behavior: "instant" });
+      requestAnimationFrame(() => {
+        htmlEl.style.scrollBehavior = prevBehavior;
+      });
+    });
+  }
+
   function setViewMode(mode) {
     if (state.viewMode === mode) return;
+    const returningFromFeed = state.viewMode === "feed" && mode === "cards";
+    const lastViewedIdx = returningFromFeed ? getCurrentFeedIndex() : 0;
+    if (returningFromFeed) {
+      state.activeFeedIndex = lastViewedIdx;
+    }
+
     state.viewMode = mode;
     localStorage.setItem(VIEW_KEY, mode);
     syncViewModeState();
+
+    if (returningFromFeed) {
+      scrollCardsToIndex(lastViewedIdx);
+    }
   }
 
   elBtnCards.addEventListener("click", () => setViewMode("cards"));
@@ -917,10 +1001,6 @@
   }
 
   elAvailPills.querySelectorAll(".avail-pill").forEach(btn => {
-    btn.addEventListener("click", () => handleAvailChange(btn.dataset.avail));
-  });
-
-  elFeedAvailPills.querySelectorAll(".feed-avail-pill").forEach(btn => {
     btn.addEventListener("click", () => handleAvailChange(btn.dataset.avail));
   });
 
@@ -942,6 +1022,7 @@
   document.getElementById("btnResetFilters").addEventListener("click", () => {
     state.availFilter = "ALL";
     state.categoryFilter = "ALL";
+    state.priceFilter = "ALL";
     state.search = "";
     elSearch.value = "";
     elClearSearch.classList.add("hidden");
@@ -960,5 +1041,195 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  /* =========================================================
+     3. BOTTOM SHEETS (Filtros e Descrição completa)
+     ========================================================= */
+  let activeSheet = null;
+  let draftFilters = null;
+
+  function lockBodyScroll(lock) {
+    document.body.style.overflow = (lock || state.viewMode === "feed" || state.lightboxItem) ? "hidden" : "";
+  }
+
+  function showSheet(el) {
+    if (activeSheet && activeSheet !== el) activeSheet.classList.remove("open");
+    activeSheet = el;
+    el.style.transform = "";
+    el.classList.add("open");
+    elSheetBackdrop.classList.add("open");
+    lockBodyScroll(true);
+    const body = el.querySelector(".sheet-body");
+    if (body) body.scrollTop = 0;
+  }
+
+  function closeSheet() {
+    if (!activeSheet) return;
+    activeSheet.classList.remove("open");
+    activeSheet.style.transform = "";
+    elSheetBackdrop.classList.remove("open");
+    activeSheet = null;
+    lockBodyScroll(false);
+  }
+
+  elSheetBackdrop.addEventListener("click", closeSheet);
+
+  // Arrastar para baixo fecha (na alça e no cabeçalho do sheet)
+  [elFilterSheet, elDetailSheet].forEach(sheet => {
+    sheet.querySelectorAll("[data-sheet-drag]").forEach(zone => {
+      let startY = 0, dy = 0, dragging = false;
+      zone.addEventListener("touchstart", (e) => {
+        dragging = true; startY = e.touches[0].clientY; dy = 0;
+        sheet.style.transition = "none";
+      }, { passive: true });
+      zone.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.touches[0].clientY - startY);
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = "";
+        if (dy > 90) closeSheet(); else sheet.style.transform = "";
+      };
+      zone.addEventListener("touchend", end);
+      zone.addEventListener("touchcancel", end);
+    });
+  });
+
+  /* ---------- Sheet de Filtros ---------- */
+  const elFsAvail = document.getElementById("fsAvail");
+  const elFsCat = document.getElementById("fsCat");
+  const elFsPrice = document.getElementById("fsPrice");
+  const elBtnFilterApply = document.getElementById("btnFilterApply");
+
+  function chipClass(active) {
+    return active
+      ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-bold border bg-stone-900 text-white border-stone-900 transition-all"
+      : "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold border bg-white text-stone-700 border-stone-200 hover:border-stone-400 transition-all";
+  }
+
+  function renderFilterSheet() {
+    const d = draftFilters;
+
+    elFsAvail.innerHTML = AVAIL_OPTIONS.map(o =>
+      `<button type="button" data-v="${o.id}" class="${chipClass(d.avail === o.id)}">${o.iconHtml ? `${o.iconHtml} ` : ""}<span>${o.label}</span></button>`
+    ).join("");
+
+    const cats = ["ALL", ...new Set(state.allPublicItems.map(i => i.categoria).filter(Boolean))];
+    elFsCat.innerHTML = cats.map(c => {
+      const count = c === "ALL" ? state.allPublicItems.length : state.allPublicItems.filter(i => i.categoria === c).length;
+      const label = c === "ALL" ? `<span>Todas</span>` : `<span>${CATEGORY_ICONS[c] || "📦"}</span> <span>${escapeHtml(c)}</span>`;
+      return `<button type="button" data-v="${escapeHtml(c)}" class="${chipClass(d.cat === c)}">${label} <span class="opacity-60 font-semibold">${count}</span></button>`;
+    }).join("");
+
+    elFsPrice.innerHTML = PRICE_RANGES.map(r =>
+      `<button type="button" data-v="${r.id}" class="${chipClass(d.price === r.id)}">${r.label}</button>`
+    ).join("");
+
+    const n = state.allPublicItems.filter(it => matchesFilters(it, d)).length;
+    elBtnFilterApply.textContent = n === 0 ? "Nenhum item neste filtro" : `Ver ${n} ${n === 1 ? "item" : "itens"}`;
+    elBtnFilterApply.disabled = n === 0;
+    elBtnFilterApply.classList.toggle("opacity-40", n === 0);
+  }
+
+  function openFilterSheet() {
+    draftFilters = { avail: state.availFilter, cat: state.categoryFilter, price: state.priceFilter, search: state.search };
+    renderFilterSheet();
+    showSheet(elFilterSheet);
+  }
+
+  elFsAvail.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    draftFilters.avail = b.dataset.v; renderFilterSheet();
+  });
+  elFsCat.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    draftFilters.cat = b.dataset.v; renderFilterSheet();
+  });
+  elFsPrice.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    draftFilters.price = b.dataset.v; renderFilterSheet();
+  });
+
+  document.getElementById("btnFilterClear").addEventListener("click", () => {
+    draftFilters.avail = "ALL"; draftFilters.cat = "ALL"; draftFilters.price = "ALL";
+    renderFilterSheet();
+  });
+
+  elBtnFilterApply.addEventListener("click", () => {
+    state.availFilter = draftFilters.avail;
+    state.categoryFilter = draftFilters.cat;
+    state.priceFilter = draftFilters.price;
+    syncAvailPillsUI();
+    renderCategoryPills();
+    closeSheet();
+    applyFiltersAndResetScroll();
+  });
+
+  document.getElementById("btnFilterClose").addEventListener("click", closeSheet);
+  if (elBtnFeedFilter) elBtnFeedFilter.addEventListener("click", openFilterSheet);
+  if (elBtnOpenFilters) elBtnOpenFilters.addEventListener("click", openFilterSheet);
+
+  /* ---------- Sheet de Descrição completa ---------- */
+  const elDetailBody = document.getElementById("detailSheetBody");
+  const elDetailFooter = document.getElementById("detailSheetFooter");
+
+  function openDetailSheet(item) {
+    const available = isAvailable(item);
+    const imgs = Array.isArray(item.imagens) ? item.imagens : [];
+    const rotulo = item.rotulo_tamanho || "Tamanho";
+    const desc = (item.descricao || "").trim();
+
+    const rows = [
+      ["Categoria", item.categoria, CATEGORY_ICONS[item.categoria] || "🛍️"],
+      [rotulo, item.tamanho, ROTULO_ICONS[rotulo] || "ph-ruler"],
+      ["Marca", item.marca, "ph-tag"],
+      ["Estado", item.estado, "ph-sparkle"]
+    ].filter(([, v]) => v && String(v).trim());
+
+    elDetailBody.innerHTML = `
+      <div class="flex items-start gap-3" data-sheet-drag-inner>
+        ${imgs.length ? `<img src="${encodeImgPath(imgs[0])}" alt="" class="w-16 h-16 rounded-xl object-cover object-top bg-stone-100 shrink-0" />` : ""}
+        <div class="min-w-0 flex-1">
+          <h2 class="text-lg font-extrabold text-stone-900 leading-snug">${escapeHtml(item.titulo)}</h2>
+          <div class="mt-1">${buildPriceBlockHTML(item, false)}</div>
+        </div>
+        <button type="button" id="btnDetailClose" class="w-9 h-9 shrink-0 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-xl leading-none flex items-center justify-center" aria-label="Fechar"><i class="ph-bold ph-x text-base" aria-hidden="true"></i></button>
+      </div>
+
+      ${rows.length ? `
+        <dl class="mt-5 divide-y divide-stone-100 rounded-2xl border border-stone-200 overflow-hidden">
+          ${rows.map(([k, v, ic]) => `
+            <div class="flex items-center justify-between gap-4 px-4 py-2.5 text-sm bg-white">
+              <dt class="text-stone-500 font-medium">${escapeHtml(k)}</dt>
+              <dd class="text-stone-900 font-bold text-right inline-flex items-center justify-end gap-1.5">${ic ? (ic.startsWith("ph-") ? `<i class="ph-bold ${ic} text-stone-400" aria-hidden="true"></i>` : `<span>${ic}</span>`) : ""}<span>${escapeHtml(v)}</span></dd>
+            </div>
+          `).join("")}
+        </dl>
+      ` : ""}
+
+      <div class="mt-5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-400 mb-1.5">Descrição</h3>
+        <p class="text-[15px] text-stone-700 leading-relaxed whitespace-pre-line">${desc ? escapeHtml(desc) : "Este item ainda não tem descrição."}</p>
+      </div>
+    `;
+
+    elDetailFooter.innerHTML = available ? `
+      <a href="${buildWhatsAppLink(item)}" target="_blank" rel="noopener noreferrer"
+         class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all">
+        <i class="ph-fill ph-whatsapp-logo text-lg" aria-hidden="true"></i> <span>Tenho interesse neste item</span>
+      </a>
+    ` : `
+      <div class="w-full py-3.5 rounded-2xl bg-stone-100 text-stone-500 font-bold text-sm flex items-center justify-center gap-1.5">
+        ${item.status === "Reservado" ? '<i class="ph-bold ph-hourglass-medium" aria-hidden="true"></i> <span>Reservado no momento</span>' : '<i class="ph-fill ph-x-circle" aria-hidden="true"></i> <span>Item já vendido</span>'}
+      </div>
+    `;
+
+    document.getElementById("btnDetailClose").addEventListener("click", closeSheet);
+    showSheet(elDetailSheet);
+  }
+
+  updateFilterBadges();
   loadCatalog();
 })();
