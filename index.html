@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Bazar 2026 — Catálogo Online</title>
+  <meta name="description" content="Confira os itens disponíveis no Bazar 2026 — roupas, acessórios, beleza e eletrônicos!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    img { image-orientation: from-image; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out both;
+    }
+    /* Garante snap fluido vertical (entre produtos) e horizontal (entre fotos) no celular */
+    .feed-vertical-snap {
+      height: 100vh;
+      height: 100dvh;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .feed-slide-snap {
+      height: 100vh;
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .feed-horizontal-snap {
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+    .feed-photo-snap {
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-900 font-sans antialiased min-h-screen pb-20 selection:bg-violet-200">
+
+  <!-- Header Sticky Mobile-First (Modo Grade de Cards) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-3 pb-2.5 space-y-2.5">
+
+      <!-- Linha 1: Título + Contadores + Alternador Cards / Tela Cheia (Scroll Infinito) -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 id="bazarTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-900 flex items-center gap-1.5">
+            <span>🛍️</span> <span>Bazar 2026</span>
+          </h1>
+          <p id="headerStats" class="text-[11px] sm:text-xs font-medium text-stone-500">
+            Carregando catálogo...
+          </p>
+        </div>
+
+        <!-- Alternador de Visualização -->
+        <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 shrink-0" role="group" aria-label="Modo de visualização">
+          <button type="button" id="btnViewCards" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 bg-stone-900 text-white shadow-sm">
+            <span>⊞</span> <span>Cards</span>
+          </button>
+          <button type="button" id="btnViewFeed" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 text-stone-600 hover:text-stone-900">
+            <span>📲</span> <span>Tela Cheia</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Linha 2: Busca Rápida -->
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm pointer-events-none">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Buscar peça, tamanho, marca, cor..."
+          class="w-full pl-9 pr-9 py-2 bg-stone-100 focus:bg-white border border-stone-200 focus:border-violet-500 rounded-xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition-all"
+        />
+        <button type="button" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 text-stone-600 text-xs font-bold items-center justify-center hover:bg-stone-300">
+          ✕
+        </button>
+      </div>
+
+      <!-- Linha 3: Filtro de Disponibilidade -->
+      <div id="availabilityPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button type="button" data-avail="ALL" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-stone-900 text-white border-stone-900">
+          Todos
+        </button>
+        <button type="button" data-avail="DISPONIVEL" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          🟢 Disponíveis
+        </button>
+        <button type="button" data-avail="INDISPONIVEL" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          🔴 Indisponíveis
+        </button>
+        <button type="button" data-avail="PROMO" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          🔥 Promoções
+        </button>
+        <button type="button" data-avail="DOACAO" class="avail-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-white text-stone-700 border-stone-200 hover:border-stone-300">
+          🎁 Doações
+        </button>
+      </div>
+
+      <!-- Linha 4: Categorias -->
+      <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal (Modo Grade de Cards) -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4">
+    <div id="loadingState" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div class="bg-white rounded-2xl overflow-hidden border border-stone-200 animate-pulse">
+        <div class="aspect-[4/5] bg-stone-200"></div>
+        <div class="p-3 space-y-2">
+          <div class="h-4 bg-stone-200 rounded w-3/4"></div>
+          <div class="h-3 bg-stone-200 rounded w-1/2"></div>
+          <div class="h-8 bg-stone-200 rounded-xl mt-2"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl overflow-hidden border border-stone-200 animate-pulse">
+        <div class="aspect-[4/5] bg-stone-200"></div>
+        <div class="p-3 space-y-2">
+          <div class="h-4 bg-stone-200 rounded w-2/3"></div>
+          <div class="h-3 bg-stone-200 rounded w-1/2"></div>
+          <div class="h-8 bg-stone-200 rounded-xl mt-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="errorState" class="hidden text-center py-16 px-4">
+      <div class="text-4xl mb-3">😕</div>
+      <h2 class="text-lg font-bold text-stone-800 mb-1">Não foi possível carregar os itens agora</h2>
+      <p class="text-sm text-stone-500 mb-4">Verifique sua conexão e tente atualizar a página.</p>
+      <button type="button" onclick="window.location.reload()" class="px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-bold shadow hover:bg-violet-700">
+        Tentar novamente
+      </button>
+    </div>
+
+    <div id="emptyState" class="hidden text-center py-16 px-4">
+      <div class="text-4xl mb-2">🔎</div>
+      <h2 class="text-base font-bold text-stone-800">Nenhum item encontrado nesse filtro</h2>
+      <p class="text-xs text-stone-500 mt-1 mb-4">Tente limpar a busca ou escolher outra categoria.</p>
+      <button type="button" id="btnResetFilters" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold">
+        Ver todos os itens
+      </button>
+    </div>
+
+    <div id="itemsGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+
+    <div id="scrollSentinel" class="py-8 flex flex-col items-center justify-center text-xs font-semibold text-stone-400">
+      <div id="scrollSpinner" class="hidden items-center gap-2">
+        <span class="w-4 h-4 border-2 border-stone-300 border-t-violet-600 rounded-full animate-spin"></span>
+        <span>Carregando mais itens...</span>
+      </div>
+      <span id="endOfListMsg" class="hidden">✨ Você visualizou todos os itens deste filtro</span>
+    </div>
+  </main>
+
+  <!-- MODO SCROLL INFINITO EM TELA CHEIA (Vertical = Produto | Horizontal = Imagens) -->
+  <section id="fullscreenFeedOverlay" class="fixed inset-0 z-50 hidden bg-stone-950 text-white select-none">
+    <!-- Barra Superior Flutuante no Modo Tela Cheia -->
+    <div class="fixed top-0 inset-x-0 z-30 pt-3 pb-6 px-3.5 sm:px-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <div class="pointer-events-auto flex items-center gap-2 min-w-0">
+          <span class="text-sm font-extrabold tracking-tight truncate">🛍️ Bazar 2026</span>
+          <span id="feedPositionBadge" class="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-stone-200">
+            1 / 1
+          </span>
+        </div>
+
+        <button
+          type="button"
+          id="btnExitFeed"
+          class="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 shadow transition-all"
+        >
+          <span>⊞</span> <span>Ver em Cards</span>
+        </button>
+      </div>
+
+      <!-- Filtro rápido de disponibilidade dentro da Tela Cheia -->
+      <div id="feedAvailPills" class="max-w-2xl mx-auto mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto">
+        <button type="button" data-avail="ALL" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-white text-stone-900 border-white">
+          Todos
+        </button>
+        <button type="button" data-avail="DISPONIVEL" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
+          🟢 Disponíveis
+        </button>
+        <button type="button" data-avail="INDISPONIVEL" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
+          🔴 Indisponíveis
+        </button>
+        <button type="button" data-avail="PROMO" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
+          🔥 Promoções
+        </button>
+        <button type="button" data-avail="DOACAO" class="feed-avail-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all bg-black/45 text-white border-white/25 backdrop-blur-sm">
+          🎁 Doações
+        </button>
+      </div>
+    </div>
+
+    <!-- Container Vertical com Scroll-Snap por Produto -->
+    <div id="feedVerticalTrack" class="feed-vertical-snap w-full overflow-y-scroll no-scrollbar">
+      <div id="feedSlidesContainer"></div>
+      <!-- Sentinela de Scroll Infinito Vertical -->
+      <div id="feedSentinel" class="h-24 flex items-center justify-center text-xs text-stone-400">
+        <span id="feedEndMsg" class="hidden">✨ Fim do catálogo</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Botão Flutuante Voltar ao Topo (Modo Cards) -->
+  <button
+    type="button"
+    id="btnBackToTop"
+    aria-label="Voltar ao topo"
+    class="hidden fixed bottom-5 right-4 z-30 w-11 h-11 rounded-full bg-stone-900/90 text-white shadow-lg items-center justify-center text-lg font-bold hover:bg-stone-900 active:scale-95 transition-all"
+  >
+    ↑
+  </button>
+
+  <!-- Lightbox Tela Cheia (Ao tocar em um card do modo Grade) -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 flex-col items-center justify-center select-none">
+    <div class="absolute top-0 inset-x-0 p-4 flex items-center justify-between text-white z-10 bg-gradient-to-b from-black/60 to-transparent">
+      <div class="min-w-0 pr-3">
+        <p id="lbTitle" class="text-sm font-bold truncate"></p>
+        <p id="lbCounter" class="text-xs text-stone-300"></p>
+      </div>
+      <button type="button" id="lbClose" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-2xl leading-none shrink-0" aria-label="Fechar">
+        ×
+      </button>
+    </div>
+
+    <button type="button" id="lbPrev" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl" aria-label="Foto anterior">
+      ‹
+    </button>
+
+    <img id="lbImage" src="" alt="Foto ampliada" class="max-w-[96vw] max-h-[80vh] object-contain rounded-lg transition-opacity duration-150" />
+
+    <button type="button" id="lbNext" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-2xl" aria-label="Próxima foto">
+      ›
+    </button>
+
+    <div id="lbFooter" class="absolute bottom-0 inset-x-0 p-4 flex items-center justify-between gap-3 bg-gradient-to-t from-black/75 to-transparent">
+      <div id="lbPrice" class="text-white font-extrabold text-base"></div>
+      <a id="lbWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow flex items-center gap-1.5">
+        <span>💬</span> <span>Tenho interesse</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="./vitrine.js" defer></script>
+</body>
+</html>

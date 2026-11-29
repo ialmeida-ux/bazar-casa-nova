@@ -1,0 +1,6 @@
+.netlify/
+dados_local.js
+**/Lixeira/
+.DS_Store
+Thumbs.db
+desktop.ini
