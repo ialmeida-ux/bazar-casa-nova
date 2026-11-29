@@ -687,7 +687,7 @@
       "estado": "Necessita reparo",
       "modalidade": "doacao",
       "preco": 0,
-      "status": "Disponível",
+      "status": "Vendido",
       "descricao": "Conjunto de pijama curto lilás com estampa de florzinhas (blusa de alcinha + short). Possui leves marquinhas claras de tinta no short (ver foto 3)",
       "imagens": [
         "pijama_1/pijama_1.1.JPEG",
@@ -1002,7 +1002,7 @@
       "estado": "Bom (usado)",
       "modalidade": "venda",
       "preco": 10,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Blusa regata cropped preta em estilo tricô/malha canelada encorpada com alças largas e decote V.",
       "imagens": [
         "blusa_17/blusa_17.1.JPEG",
@@ -1406,7 +1406,7 @@
       "estado": "Novo (nunca usado)",
       "modalidade": "doacao",
       "preco": 0,
-      "status": "Disponível",
+      "status": "Vendido",
       "descricao": "VENCIDO - Gel desodorante hidratante corporal Natura Águas fragrância Flor de Laranjeira 150g na caixa (validade 09/26 impressa na embalagem).",
       "imagens": [
         "hidratante_1/hidratante_1.1.JPEG",
