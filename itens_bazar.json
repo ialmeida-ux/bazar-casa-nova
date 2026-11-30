@@ -1,6 +1,6 @@
 {
   "titulo_bazar": "Bazar de Casa Nova",
-  "atualizado_em": "2026-11-29",
+  "atualizado_em": "2026-11-30",
   "itens": [
     {
       "id": "calça_1",
@@ -1002,7 +1002,7 @@
       "estado": "Bom (usado)",
       "modalidade": "venda",
       "preco": 10,
-      "status": "Reservado",
+      "status": "Disponível",
       "descricao": "Blusa regata cropped preta em estilo tricô/malha canelada encorpada com alças largas e decote V.",
       "imagens": [
         "blusa_17/blusa_17.1.JPEG",
@@ -1123,7 +1123,7 @@
       "estado": "Excelente",
       "modalidade": "doacao",
       "preco": 0,
-      "status": "Disponível",
+      "status": "Vendido",
       "descricao": "Conjunto de pulseira vermelha de voltas com brilho + anel vermelho combinando. Disponível para doação no bazar!",
       "imagens": [
         "conjunto_1/conjunto_1.1.JPEG",
@@ -1650,7 +1650,7 @@
       "preco": 45,
       "em_promocao": true,
       "preco_promocional": 30,
-      "status": "Disponível",
+      "status": "Vendido",
       "descricao": "Calotas para roda de carro Fiat (informar quantidade e tamanho do aro na descrição após conferir).",
       "imagens": [
         "calota_1/WhatsApp Image 2026-11-28 at 20.14.15.jpeg",
