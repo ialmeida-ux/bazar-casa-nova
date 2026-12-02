@@ -1,6 +1,6 @@
 {
   "titulo_bazar": "Bazar de Casa Nova",
-  "atualizado_em": "2026-11-30",
+  "atualizado_em": "2026-12-02",
   "itens": [
     {
       "id": "calça_1",
@@ -17,7 +17,6 @@
       "descricao": "Calça jeans azul-escura de modelagem reta/tradicional, lavagem clássica versátil e ótimo caimento.",
       "imagens": [
         "calça_1/calça_1.8.JPEG",
-        "calça_1/calça_1.10.JPEG",
         "calça_1/calça_1.11.JPEG",
         "calça_1/calça_1.12.JPEG",
         "calça_1/calça_1.13.JPEG"
@@ -87,14 +86,11 @@
       "estado": "Excelente",
       "modalidade": "venda",
       "preco": 25,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Blusa manga longa canelada bege de malha que estica e gola alta.",
       "imagens": [
         "blusa_3/blusa_3.2.JPEG",
-        "blusa_3/blusa_3.3.JPEG",
-        "blusa_3/blusa_3.4.JPEG",
-        "blusa_3/blusa_3.jpg",
-        "blusa_3/blusa_3.png"
+        "blusa_3/blusa_3.4.JPEG"
       ],
       "codigo_interno": "blusa_3",
       "em_promocao": false,
@@ -312,7 +308,7 @@
       "estado": "Novo (nunca usado)",
       "modalidade": "venda",
       "preco": 31,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Saia curta preta em camadas de babados com detalhe de amarração lateral. Estou vendendo só porque ficou apertada em mim",
       "imagens": [
         "saia_1/saia_1.5.JPEG",
@@ -387,7 +383,7 @@
       "estado": "Excelente",
       "modalidade": "venda",
       "preco": 35,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Vestido curto preto de manga longa e gola alta canelada, ótimo caimento no corpo.",
       "imagens": [
         "vestido_2/vestido_2.1.JPEG",
@@ -488,7 +484,7 @@
       "estado": "Novo (nunca usado)",
       "modalidade": "venda",
       "preco": 20,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Blusa básica preta em malha canelada de manga longa e gola alta, Tecido com doque aveludado. Possui pequena descostura no pescoço",
       "imagens": [
         "blusa_10/blusa_10.3.JPEG",
@@ -634,7 +630,7 @@
       "estado": "Excelente",
       "modalidade": "venda",
       "preco": 20,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Suéter de tricô cinza mescla macio com pontos vazados decorativos na parte superior.",
       "imagens": [
         "sueter_2/sueter_2.2.JPEG",
@@ -714,15 +710,12 @@
       "preco": 49,
       "status": "Rascunho",
       "descricao": "Vestido longo listrado em tons de marrom/bege e branco, modelagem de um ombro só com amarração. Contem forro",
-      "imagens": [
-        "vestido_5/vestido_5.1.JPEG",
-        "vestido_5/vestido_5.3.JPEG"
-      ],
+      "imagens": [],
       "codigo_interno": "vestido_5",
       "em_promocao": false,
       "preco_promocional": "",
       "rotulo_tamanho": "Tamanho / Veste",
-      "imagem_capa": "vestido_5/vestido_5.1.JPEG"
+      "imagem_capa": ""
     },
     {
       "id": "vestido_6",
@@ -1055,7 +1048,7 @@
       "estado": "Excelente",
       "modalidade": "venda",
       "preco": 12,
-      "status": "Disponível",
+      "status": "Reservado",
       "descricao": "Óculos de sol estilo rimless (sem aro) com lentes escuras degradê e hastes prateadas trabalhadas.",
       "imagens": [
         "óculos_1/óculos_1.1.JPEG",
